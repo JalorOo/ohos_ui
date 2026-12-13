@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -9,6 +11,9 @@ class HarmonyIconButton extends StatefulWidget {
   final Color? iconColor;
   final double buttonSize, iconSize;
 
+  /// Enables the blurred background and highlight border together.
+  final bool useFrostedEffect;
+
   const HarmonyIconButton({
     super.key,
     this.onTap,
@@ -18,6 +23,7 @@ class HarmonyIconButton extends StatefulWidget {
     this.iconColor,
     this.iconSize = 24,
     this.buttonSize = 40,
+    this.useFrostedEffect = true,
   });
 
   @override
@@ -33,8 +39,36 @@ class _HarmonyIconButtonState extends State<HarmonyIconButton> {
 
     final color = isDark ? widget.darkBackgroundColor : widget.backgroundColor;
 
-    final iconColor = widget.iconColor ??
-        (isDark ? Colors.white : Colors.black87);
+    final iconColor =
+        widget.iconColor ?? (isDark ? Colors.white : Colors.black87);
+    final buttonColor = widget.useFrostedEffect
+        ? color.withOpacity(isDark ? 0.24 : 0.52)
+        : color;
+
+    final button = Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: _isPressed
+            ? Color.lerp(buttonColor, Colors.black, 0.1)
+            : buttonColor,
+        border: widget.useFrostedEffect
+            ? Border.all(
+                color: isDark ? Colors.white.withOpacity(0.5) : Colors.white,
+                width: 1.2,
+              )
+            : null,
+      ),
+      width: widget.buttonSize,
+      height: widget.buttonSize,
+      alignment: Alignment.center,
+      child: SvgPicture.asset(
+        "res/icons/${widget.iconName}.svg",
+        package: "ohos_ui",
+        width: widget.iconSize,
+        height: widget.iconSize,
+        colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+      ),
+    );
 
     return GestureDetector(
       onTapDown: (_) => setState(() => _isPressed = true),
@@ -42,27 +76,14 @@ class _HarmonyIconButtonState extends State<HarmonyIconButton> {
       onTapCancel: () => setState(() => _isPressed = false),
       onTap: widget.onTap,
       child: Center(
-        child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: _isPressed
-                ? Color.lerp(color, Colors.black, 0.1)
-                : color,
-          ),
-          width: widget.buttonSize,
-          height: widget.buttonSize,
-          alignment: Alignment.center,
-          child: SvgPicture.asset(
-            "res/icons/${widget.iconName}.svg",
-            package: "ohos_ui",
-            width: widget.iconSize,
-            height: widget.iconSize,
-            colorFilter: ColorFilter.mode(
-              iconColor,
-              BlendMode.srcIn,
-            ),
-          ),
-        ),
+        child: widget.useFrostedEffect
+            ? ClipOval(
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+                  child: button,
+                ),
+              )
+            : button,
       ),
     );
   }
