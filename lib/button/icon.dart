@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../effect.dart';
 import '../scale.dart';
 
 class HarmonyIconButton extends StatefulWidget {
@@ -78,14 +79,27 @@ class _HarmonyIconButtonState extends State<HarmonyIconButton> {
       onTapCancel: () => setState(() => _isPressed = false),
       onTap: widget.onTap,
       child: Center(
-        child: widget.useFrostedEffect
-            ? ClipOval(
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-                  child: button,
-                ),
-              )
-            : button,
+        child: CustomPaint(
+          painter: OuterShadowPainter(
+            color: Colors.black.withOpacity(
+              isDark ? 0.24 : 0.14,
+            ),
+            blurRadius: 8,
+            spreadRadius: 0,
+            offset: Offset.zero,
+          ),
+          child: widget.useFrostedEffect
+              ? ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: 3,
+                sigmaY: 3,
+              ),
+              child: button,
+            ),
+          )
+              : button,
+        ),
       ),
     );
   }
