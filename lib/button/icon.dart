@@ -3,6 +3,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../scale.dart';
+
 class HarmonyIconButton extends StatefulWidget {
   final VoidCallback? onTap;
   final String iconName;
@@ -64,8 +66,8 @@ class _HarmonyIconButtonState extends State<HarmonyIconButton> {
       child: SvgPicture.asset(
         "res/icons/${widget.iconName}.svg",
         package: "ohos_ui",
-        width: widget.iconSize,
-        height: widget.iconSize,
+        width: getIconScaleSize(widget.iconName, widget.iconSize),
+        height: getIconScaleSize(widget.iconName, widget.iconSize),
         colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
       ),
     );
